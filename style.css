@@ -613,7 +613,9 @@ details.faq summary:focus-visible { outline: 2px solid var(--brand); outline-off
 .ss-row { display: grid; grid-template-columns: var(--cols); align-items: center; border-bottom: 1px solid var(--line); background: var(--surface); }
 .ss-row > span { padding: 9px 12px; }
 .ss-headrow { border: 1px solid var(--line); border-bottom: 3px solid var(--text); box-shadow: var(--shadow); }
-.ss-headrow .ss-v { flex-direction: row; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1rem; }
+.ss-headrow .ss-v { gap: 8px; font-size: 1rem; }
+.ss-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ss-headrow a.ss-report { padding: 3px 10px; font-size: .82rem; color: var(--brand); }
 .ss-headrow .ss-v:nth-child(2) { border-top: 4px solid var(--ca); }
 .ss-headrow .ss-v:nth-child(3) { border-top: 4px solid var(--cb); }
 .ss-headrow a { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; }
