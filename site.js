@@ -81,7 +81,7 @@
   }
   function href() {
     var s = [picks[0].slug, picks[1].slug].sort();
-    return root + "compare/" + s[0] + "-vs-" + s[1] + ".html";
+    return root + "compare/" + s[0] + "-vs-" + s[1];
   }
   function text(el, t, extra) {
     el.textContent = t;
