@@ -608,7 +608,18 @@ details.faq summary:focus-visible { outline: 2px solid var(--brand); outline-off
    pinned at the top (.ss-sticky). Feature groups are <details> that open to the features that differ. */
 .spec { --ca: var(--brand); --cb: var(--accent); }
 .ss-verdict { font-size: 1.05rem; }
-.ss { --cols: minmax(150px, 1.1fr) 1fr 1fr; margin-top: 12px; }
+/* Each CRM's summary from its report, side by side above the spec sheet (one above the other on a phone) */
+.vs-sum { margin-top: 18px; }
+.vs-sum h2 { font-size: 1.25rem; }
+.vs-sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.vs-sum-col { padding: 14px 16px 4px; background: var(--surface); border: 1px solid var(--line); }
+.vs-sum-a { border-top: 4px solid var(--ca); }
+.vs-sum-b { border-top: 4px solid var(--cb); }
+.vs-sum-col h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 1.1rem; }
+.vs-sum-col p { font-size: .95rem; }
+.vs-sum-more { font-weight: 600; }
+@media (max-width: 760px) { .vs-sum-grid { grid-template-columns: 1fr; } }
+.ss { --cols: minmax(150px, 1.1fr) 1fr 1fr; margin-top: 26px; }
 .ss-sticky { position: sticky; top: 0; z-index: 3; background: var(--bg); padding-top: 4px; }
 .ss-row { display: grid; grid-template-columns: var(--cols); align-items: center; border-bottom: 1px solid var(--line); background: var(--surface); }
 .ss-row > span { padding: 9px 12px; }
