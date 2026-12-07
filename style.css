@@ -1,4 +1,4 @@
-/* CRM Compare stylesheet (hand-written). Copied to site/style.css by pipeline/update_site.py. The only JavaScript on the site is reviews.js on the All Reports page. */
+/* Real Estate CRM Compare stylesheet (hand-written). Copied to site/style.css by pipeline/update_site.py. The only JavaScript on the site is reviews.js on the All Reports page. */
 
 :root {
   color-scheme: light;
@@ -233,6 +233,19 @@ td.win::after { content: " ✓"; color: var(--good); }
 /* Optional label above the name (label="...") */
 .review-card.rc-labelled { border: 2px solid var(--good); }
 .rc-label { color: var(--good); font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+/* The CRM's place among all of them (badge=True, the Reports page): a medal for the top three */
+.place-badge { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-bottom: 4px; padding: 1px 8px 1px 6px;
+  font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--brand); background: var(--surface-2); }
+.place-badge .award-icon { width: 16px; height: 16px; }
+.place-badge.gold { background: #f6ecc4; color: #6b5410; }
+.place-badge.silver { background: #e9ebee; color: #474d57; }
+.place-badge.bronze { background: #f3e1d0; color: #6e4421; }
+/* A card that is one link (card_href=..., the Alternatives section): the button's link covers the card,
+   the Full Report link stays on top of it */
+.rc-stretch { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; text-align: center; }
+.rc-stretch::after { content: ""; position: absolute; inset: 0; }
+.rc-linked { cursor: pointer; }
+.rc-linked .rc-review { position: relative; z-index: 1; }
 /* "Best fit": the target audience the report names (on every card) */
 .rc-fit { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; line-height: 1.4; padding: 8px 10px; background: var(--surface-2); }
 .rc-fit b { font-weight: 700; }
@@ -421,6 +434,17 @@ details.group .gvalue .gpts { box-sizing: border-box; width: 5em; min-width: 0; 
 .radar-label.right { transform: translate(0, -50%); align-items: flex-start; text-align: left; }
 .radar-label.left { transform: translate(-100%, -50%); align-items: flex-end; text-align: right; }
 @media (max-width: 480px) { .radar { width: 50%; } .radar-label { font-size: .78rem; } }
+/* Two CRMs on one chart (radar_compare(A, B)): A blue and solid, B orange and dashed, overlapping */
+.radar.vs .radar-shape polygon.ra { fill: color-mix(in srgb, var(--ca, var(--brand)) 22%, transparent); stroke: var(--ca, var(--brand)); }
+.radar.vs .radar-shape polygon.rb { fill: color-mix(in srgb, var(--cb, var(--accent)) 22%, transparent); stroke: var(--cb, var(--accent)); stroke-dasharray: 5 3; }
+.radar-pair { display: inline-flex; gap: 6px; font-family: var(--score-font); font-weight: 700; font-size: .85rem; }
+.radar-pair .vs-a { color: var(--ca, var(--brand)); }
+.radar-pair .vs-b { color: var(--cb, var(--accent)); }
+/* The key under a chart with two CRMs */
+.vs-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-bottom: 4px; font-weight: 600; color: var(--text); }
+.vs-key { display: inline-flex; align-items: center; gap: 6px; }
+.vs-key::before { content: ""; width: 18px; height: 0; border-top: 3px solid var(--ca, var(--brand)); }
+.vs-key.b::before { border-top: 3px dashed var(--cb, var(--accent)); }
 /* ===== END STANDARD: radar-chart ===== */
 
 /* ===== START STANDARD: fit-chart ===== */
@@ -537,6 +561,9 @@ details.group .gvalue .gpts { box-sizing: border-box; width: 5em; min-width: 0; 
 /* The CRM: its logo in a white box with the brand outline, centred on its scores */
 .value-chart .me-box { fill: #fff; stroke: var(--brand); stroke-width: 2; filter: drop-shadow(0 1px 2px rgba(20, 30, 50, .25)); }
 .value-chart .me-initials { font-size: 14px; font-weight: 700; fill: var(--brand); }
+/* two CRMs on one chart (value_chart(c, vs=other)): each logo framed in its CRM's colour */
+.value-chart .me.a .me-box { stroke: var(--ca, var(--brand)); stroke-width: 3; }
+.value-chart .me.b .me-box { stroke: var(--cb, var(--accent)); stroke-width: 3; stroke-dasharray: 5 3; }
 .value-fig figcaption { margin-top: 6px; }
 /* ===== END STANDARD: value-chart ===== */
 
@@ -680,6 +707,37 @@ details.faq summary:focus-visible { outline: 2px solid var(--brand); outline-off
 }
 @media print { .ss-sticky { position: static; } }
 
+/* ---------- Comparison pages: the two full reports side by side (build_vs) ----------
+   The names stay pinned at the top (.vs-head); each report section is a heading over two columns,
+   A (blue) on the left and B (orange) on the right, one above the other on a phone. */
+/* section links land below the pinned names */
+.vs-report h2[id] { scroll-margin-top: 90px; }
+.vs-head { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; padding: 6px 0; background: var(--bg); }
+.vs-head-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.vs-head-cell.vs-a { border-top: 4px solid var(--ca); }
+.vs-head-cell.vs-b { border-top: 4px solid var(--cb); }
+.vs-name { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; }
+.vs-name:hover b { color: var(--accent); text-decoration: underline; }
+.vs-head-cell .ss-report { margin-left: auto; padding: 3px 10px; font-size: .82rem; }
+.vs-chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px 32px; align-items: center; }
+.vs-chart-grid .radar-fig { margin: 1em auto; }
+.vs-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.vs-col { min-width: 0; padding: 0 14px 4px; background: var(--surface); border: 1px solid var(--line); }
+.vs-col.vs-a { border-top: 4px solid var(--ca); }
+.vs-col.vs-b { border-top: 4px solid var(--cb); }
+.vs-col-head { display: flex; align-items: center; gap: 8px; margin: 0 -14px 10px; padding: 8px 14px; background: var(--surface-2); font-size: .95rem; }
+.vs-col-head .score { margin-left: auto; }
+.vs-col .pros-cons { grid-template-columns: 1fr; }
+.vs-col .review-top, .vs-col .bars { margin-bottom: 12px; }
+.vs-col .fit-fig { max-width: 100%; }
+@media (max-width: 760px) {
+  .vs-cols, .vs-head { grid-template-columns: 1fr; }
+  .vs-head { position: static; }
+}
+
+/* ---------- Copyright page ---------- */
+.license-text { white-space: pre-wrap; font-size: .85rem; line-height: 1.5; padding: 16px; background: var(--surface); border: 1px solid var(--line); overflow-x: auto; }
+
 /* ---------- Form controls ---------- */
 button, input, select, textarea { -webkit-appearance: none; appearance: none; }
 .filters input[type="checkbox"] { -webkit-appearance: checkbox; appearance: auto; }
@@ -689,6 +747,7 @@ button, input, select, textarea { -webkit-appearance: none; appearance: none; }
 .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .site-footer a { color: var(--text); text-decoration: none; }
+.site-footer a.footer-copy { color: var(--muted); }
 .site-footer a:hover { color: var(--accent); text-decoration: underline; }
 
 @media print {
@@ -830,7 +889,7 @@ body:has(.compare-bar.open) { padding-bottom: 80px; }  /* room for the compare b
 .pick-actions .rc-review { flex: 1 1 220px; margin: 0; }
 /* No divider between a page title and its first section */
 h1 + h2[id], h1 + .byline + h2[id] { border-top: 0; padding-top: 0; }
-/* Home page top picks: the All Reports page card under its pick title */
+/* Home page top picks: the Reports page card under its pick title */
 #top-picks { border-top: 0; padding-top: 0; margin-top: 0; } /* first heading on the home page: no separator or extra gap under the site header */
 .home-picks { margin-bottom: 12px; }
 .home-pick { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
@@ -841,7 +900,7 @@ h1 + h2[id], h1 + .byline + h2[id] { border-top: 0; padding-top: 0; }
 .award-icon.bronze { color: #b0713a; }
 .home-more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 18px; }
 .home-list-link { font-weight: 600; }
-/* The complete list (rankings.html) */
+/* Places on the old complete list (rankings.html now forwards to the Reports page) */
 .place { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .rank-crm { display: flex; align-items: center; gap: 12px; line-height: 1.35; }
 .rank-logo { width: 36px; height: 36px; flex: none; object-fit: contain; background: #fff; border: 1px solid var(--line); padding: 3px; }

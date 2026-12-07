@@ -31,15 +31,15 @@
   // Price sliders are logarithmic: positions 0-1000 map to $0-max, halfway is $1,000, prices snap to $100.
   var steps = +hi.max, maxPrice = +lo.dataset.maxPrice, K = Math.log(maxPrice / 100 + 1);
   function toPrice(pos) { return Math.round(Math.exp(pos / steps * K) - 1) * 100; }
-  function fmt(n) { return "$" + Number(n).toLocaleString("en-US"); }
+  function fmt(n) { return "$" + Number(n).toLocaleString("en-US") + " USD"; }
 
   function run(ev) {
     var pa = +lo.value, pb = +hi.value;
     if (pa > pb) { if (ev && ev.target === lo) { pa = pb; lo.value = pb; } else { pb = pa; hi.value = pa; } }
     var a = toPrice(pa), b = toPrice(pb), s = +sc.value;
     lo.setAttribute("aria-valuetext", fmt(a)); hi.setAttribute("aria-valuetext", fmt(b));
-    document.getElementById("price-lo").textContent = fmt(a) + "/yr";
-    document.getElementById("price-hi").textContent = fmt(b) + "/yr";
+    document.getElementById("price-lo").textContent = fmt(a) + "/year";
+    document.getElementById("price-hi").textContent = fmt(b) + "/year";
     document.getElementById("price-fill").style.left = (pa / steps * 100) + "%";
     document.getElementById("price-fill").style.right = (100 - pb / steps * 100) + "%";
     var so = document.getElementById("score-out");
