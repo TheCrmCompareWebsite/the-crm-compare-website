@@ -55,6 +55,7 @@ p { margin: 0 0 1em; }
 /* ---------- Header ---------- */
 .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
 .logo { font-family: var(--serif); font-weight: 700; font-size: 1.3rem; color: var(--text); text-decoration: none; }
+.logo { display: inline-block; line-height: 1.1; }
 .logo span { color: var(--accent); }
 .main-nav {
   max-width: var(--wrap); margin: 0 auto; padding: 0 16px;
@@ -267,6 +268,7 @@ td.win::after { content: " ✓"; color: var(--good); }
 .rc-pick:has(.pick-box:disabled) { cursor: not-allowed; opacity: .45; }
 .rc-compare-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: .9rem; }
 .rc-compare-btn[disabled] { opacity: .45; }
+.review-card.rc-pickable { cursor: pointer; }
 .review-card.picked { outline: 2px solid var(--brand); outline-offset: -2px; }
 /* "Full Report": outlined button across the bottom of the card */
 .rc-review {
@@ -870,7 +872,15 @@ body:has(#show-cats:not(:checked)) .rc-cats { display: none; }
 body:has(.compare-bar.open) { padding-bottom: 80px; }  /* room for the compare bar */
 .compare-bar[hidden] { display: none; }
 .compare-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
-.compare-names { font-weight: 700; font-size: 1.05rem; }
+.compare-names { font-weight: 700; font-size: 1.05rem; flex: 1; min-width: 0; }
+/* Two slots: [logo] vs [logo], the second a dashed empty box until a second CRM is picked */
+.compare-slots { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+.compare-vs { font-weight: 700; color: var(--muted); font-size: .95rem; }
+.compare-slot { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px;
+  background: #fff; border: 1px solid var(--line); padding: 4px; }
+.compare-slot.empty { background: transparent; border: 2px dashed var(--line); }
+.compare-slot img { width: 100%; height: 100%; object-fit: contain; }
+.compare-mono { font-weight: 700; color: var(--muted); }
 .compare-names .muted { font-weight: 400; font-size: .95rem; }
 .compare-bar.nudge { animation: nudge .5s ease; }
 @keyframes nudge { 30% { transform: translateY(-8px); } }

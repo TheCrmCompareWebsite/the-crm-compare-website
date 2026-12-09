@@ -2,8 +2,8 @@
    The review feed pauses while it is tapped or focused.
    The section guide on the left bolds the link to the section being read.
    On a comparison page, one button opens (or closes) every feature group where the two CRMs differ.
-   Compare: "Add to Compare" and the Compare button on every product card, and the bar that slides up
-   from the bottom. The picks are kept in localStorage, so they carry from page to page. */
+   Compare: "Add to Compare", the Compare button and a click anywhere on a product card, and the bar
+   that slides up from the bottom, with a slot for each of the two CRMs' logos. The picks are kept in localStorage, so they carry from page to page. */
 (function () {
   document.querySelectorAll(".feed-window").forEach(function (w) {
     w.addEventListener("click", function () { w.classList.toggle("paused"); });
@@ -60,6 +60,7 @@
   var cards = Array.prototype.slice.call(document.querySelectorAll(".review-card[data-slug]"));
   var names = document.getElementById("compare-names");
   var go = document.getElementById("compare-go");
+  var slot1 = document.getElementById("compare-slot-1"), slot2 = document.getElementById("compare-slot-2");
   var root = bar.getAttribute("data-root") || "";
   var picks = [];
 
@@ -69,7 +70,8 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch (e) { /* private mode: this page only */ } }
   function info(card) {
-    return { slug: card.dataset.slug, name: card.dataset.name, vs: (card.dataset.vs || "").split(" ").filter(Boolean) };
+    return { slug: card.dataset.slug, name: card.dataset.name, logo: card.dataset.logo || "",
+             vs: (card.dataset.vs || "").split(" ").filter(Boolean) };
   }
   function has(slug) { return picks.some(function (p) { return p.slug === slug; }); }
   // Can this CRM be added next to what is already picked?
@@ -86,6 +88,25 @@
   function text(el, t, extra) {
     el.textContent = t;
     if (extra) { var m = document.createElement("span"); m.className = "muted"; m.textContent = extra; el.appendChild(m); }
+  }
+
+  // One slot of the bar: the CRM's logo (or its initials when it has none), or an empty dashed box.
+  function slot(el, p) {
+    el.textContent = "";
+    el.classList.toggle("empty", !p);
+    el.title = p ? p.name : "Pick a second CRM";
+    if (!p) return;
+    if (p.logo) {
+      var img = document.createElement("img");
+      img.src = root + p.logo;
+      img.alt = p.name;
+      el.appendChild(img);
+    } else {
+      var m = document.createElement("span");
+      m.className = "compare-mono";
+      m.textContent = p.name.slice(0, 2);
+      el.appendChild(m);
+    }
   }
 
   function render() {
@@ -107,6 +128,8 @@
       bar.hidden = true;
       return;
     }
+    slot(slot1, picks[0]);
+    slot(slot2, picks[1]);
     if (picks.length === 2) {
       text(names, picks[0].name + " vs " + picks[1].name);
       go.href = href();
@@ -141,6 +164,18 @@
       else { picks = picks.filter(function (p) { return p.slug !== c.dataset.slug; }); save(); }
       render();
     });
+    // Clicking anywhere else on the card (not a link, button or the checkbox) adds it, or takes it out.
+    // A card that is one link (the Alternatives section) keeps opening its page.
+    if (!c.classList.contains("rc-linked")) {
+      c.classList.add("rc-pickable");
+      c.addEventListener("click", function (ev) {
+        if (ev.target.closest("a, button, input, label, summary, details")) return;
+        if (box.disabled) { nudge(); return; }
+        box.checked = !box.checked;
+        box.dispatchEvent(new Event("change"));
+        if (box.checked) nudge();
+      });
+    }
     if (btn) btn.addEventListener("click", function () {
       add(c);
       render();
