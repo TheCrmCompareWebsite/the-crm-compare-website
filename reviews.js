@@ -1,5 +1,6 @@
-/* All Reports page: search and filters. Without JavaScript every card shows,
-   the "Real Estate CRMs" checkbox still works (CSS), and the search box and sliders stay hidden. */
+/* The home page (the Reports page): search, filters, and the first ten cards with a "Show all" button.
+   Without JavaScript every card shows, the "Real Estate CRMs" checkbox still works (CSS), and the
+   search box, sliders and button stay hidden. */
 (function () {
   var cards = Array.prototype.slice.call(document.querySelectorAll("#review-grid .review-card"));
   var search = document.getElementById("crm-search");
@@ -10,6 +11,10 @@
   var lo = document.getElementById("price-min");
   var hi = document.getElementById("price-max");
   var sortBy = document.getElementById("sort-by");
+  var grid = document.getElementById("review-grid");
+  var limit = +grid.dataset.limit || cards.length;
+  var showAll = document.getElementById("show-all");
+  var expanded = false;
   var norm = function (s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ""); };
 
   // Fuzzy name match. Lower is better; -1 means no match.
@@ -60,15 +65,22 @@
     cards.slice().sort(function (x, y) {
       return dir * (x.dataset[key] - y.dataset[key]) || (y.dataset.score - x.dataset.score);
     }).forEach(function (c, i) { place[c.dataset.slug] = i; });
-    var shown = 0;
+    var matches = [];
     cards.forEach(function (c, i) {
       var ok = ranks[i] >= 0 && (!re.checked || c.classList.contains("re")) &&
                +c.dataset.score >= s && +c.dataset.price >= a && +c.dataset.price <= b;
-      c.hidden = !ok;
       c.style.order = (q ? Math.round(ranks[i] * 10) * 100 : 0) + place[c.dataset.slug];
-      if (ok) shown++;
+      if (ok) matches.push(c);
     });
-    document.getElementById("filter-count").textContent = "Showing " + shown + " of " + cards.length + " CRMs";
+    // Only the first `limit` matches show, in their order, until "Show all" is pressed.
+    matches.sort(function (x, y) { return x.style.order - y.style.order; });
+    var keep = expanded ? matches.length : Math.min(limit, matches.length);
+    cards.forEach(function (c) { c.hidden = true; });
+    matches.slice(0, keep).forEach(function (c) { c.hidden = false; });
+    var shown = matches.length;
+    showAll.parentNode.hidden = keep >= matches.length;
+    showAll.textContent = "Show all " + matches.length + " CRMs";
+    document.getElementById("filter-count").textContent = "Showing " + keep + " of " + cards.length + " CRMs";
     // While the Filters panel is closed, its header still says how many filters are on.
     var active = (re.checked ? 1 : 0) + (s > 0 ? 1 : 0) + (pa > 0 || pb < steps ? 1 : 0);
     var badge = document.getElementById("filter-active");
@@ -80,6 +92,19 @@
   filters.addEventListener("input", run);
   re.addEventListener("change", run);
   sortBy.addEventListener("change", run);
+  showAll.addEventListener("click", function () {
+    var next = matchesAfter();
+    expanded = true;
+    showAll.setAttribute("aria-expanded", "true");
+    run();
+    if (next) next.querySelector(".rc-review").focus();  // keyboard users land on the first new card
+  });
+  // The first card that "Show all" will reveal.
+  function matchesAfter() {
+    var hiddenOnes = cards.filter(function (c) { return c.hidden; })
+                          .sort(function (x, y) { return x.style.order - y.style.order; });
+    return hiddenOnes[0];
+  }
   filters.addEventListener("reset", function () { setTimeout(function () { search.value = ""; run(); }, 0); });
   searchForm.addEventListener("submit", function (ev) {
     ev.preventDefault();

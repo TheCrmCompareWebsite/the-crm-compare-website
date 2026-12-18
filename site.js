@@ -2,8 +2,8 @@
    The review feed pauses while it is tapped or focused.
    The section guide on the left bolds the link to the section being read.
    On a comparison page, one button opens (or closes) every feature group where the two CRMs differ.
-   Compare: "Add to Compare", the Compare button and a click anywhere on a product card, and the bar
-   that slides up from the bottom, with a slot for each of the two CRMs' logos. The picks are kept in localStorage, so they carry from page to page. */
+   Compare: "Add to Compare" and the Compare button on a product card (a click on the card itself does
+   nothing), and the bar that slides up from the bottom, with a slot for each of the two CRMs' logos. The picks are kept in localStorage, so they carry from page to page. */
 (function () {
   document.querySelectorAll(".feed-window").forEach(function (w) {
     w.addEventListener("click", function () { w.classList.toggle("paused"); });
@@ -51,8 +51,9 @@
 
 // Compare. Each card (product_card() in build_site.py) has data-slug, data-name and data-vs (the CRMs
 // it has a comparison page with). Two CRMs can be compared only when that page exists, so once one is
-// picked, cards without a page for that pair can't be added. The bar (page() in build_site.py) names
-// the picks and opens the comparison page once there are two.
+// picked, cards without a page for that pair can't be added. With two picked, a third replaces the
+// lower-scoring one (or, if the new CRM has no comparison page with the higher-scoring one, the other
+// one). The bar (page() in build_site.py) names the picks and opens the comparison page once there are two.
 (function () {
   var KEY = "crmCompare";
   var bar = document.getElementById("compare-bar");
@@ -71,14 +72,23 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch (e) { /* private mode: this page only */ } }
   function info(card) {
     return { slug: card.dataset.slug, name: card.dataset.name, logo: card.dataset.logo || "",
-             vs: (card.dataset.vs || "").split(" ").filter(Boolean) };
+             score: +card.dataset.score || 0, vs: (card.dataset.vs || "").split(" ").filter(Boolean) };
   }
   function has(slug) { return picks.some(function (p) { return p.slug === slug; }); }
+  function pairs(x, p) { return x.vs.indexOf(p.slug) !== -1 || p.vs.indexOf(x.slug) !== -1; }
+  // With two picked, which one a third CRM would replace: the lower-scoring one, unless the new CRM
+  // has no comparison page with the one that would stay. -1 when it can't be added at all.
+  function replaces(x) {
+    var low = (picks[0].score || 0) <= (picks[1].score || 0) ? 0 : 1, high = 1 - low;
+    if (pairs(x, picks[high])) return low;
+    if (pairs(x, picks[low])) return high;
+    return -1;
+  }
   // Can this CRM be added next to what is already picked?
   function canAdd(x) {
     if (has(x.slug)) return true;
-    if (picks.length >= 2) return false;
-    if (picks.length === 1) return x.vs.indexOf(picks[0].slug) !== -1 || picks[0].vs.indexOf(x.slug) !== -1;
+    if (picks.length >= 2) return replaces(x) !== -1;
+    if (picks.length === 1) return pairs(x, picks[0]);
     return true;
   }
   function href() {
@@ -118,10 +128,13 @@
       box.disabled = !ok;
       if (btn) btn.disabled = !ok;
       c.classList.toggle("picked", on);
-      var why = ok ? "Add to Compare" : picks.length >= 2 ? "Two CRMs are already picked: clear one first"
-                                                          : "No comparison page with " + picks[0].name + " yet";
+      var swap = !on && picks.length >= 2 && ok ? picks[replaces(x)] : null;
+      var why = !ok ? (picks.length >= 2 ? "No comparison page with " + picks[0].name + " or " + picks[1].name + " yet"
+                                         : "No comparison page with " + picks[0].name + " yet")
+                    : swap ? "Add to Compare, in place of " + swap.name : "Add to Compare";
       box.parentNode.title = why;
-      if (btn) btn.title = ok ? (picks.length === 1 && !on ? "Compare with " + picks[0].name : "Compare " + x.name) : why;
+      if (btn) btn.title = !ok ? why : swap ? "Compare with " + picks[1 - picks.indexOf(swap)].name + ", in place of " + swap.name
+                                    : picks.length === 1 && !on ? "Compare with " + picks[0].name : "Compare " + x.name;
     });
     if (!picks.length) {
       bar.classList.remove("open");
@@ -151,6 +164,7 @@
   function add(card) {
     var x = info(card);
     if (has(x.slug) || !canAdd(x)) return false;
+    if (picks.length >= 2) picks.splice(replaces(x), 1);
     picks.push(x);
     save();
     return true;
@@ -164,18 +178,6 @@
       else { picks = picks.filter(function (p) { return p.slug !== c.dataset.slug; }); save(); }
       render();
     });
-    // Clicking anywhere else on the card (not a link, button or the checkbox) adds it, or takes it out.
-    // A card that is one link (the Alternatives section) keeps opening its page.
-    if (!c.classList.contains("rc-linked")) {
-      c.classList.add("rc-pickable");
-      c.addEventListener("click", function (ev) {
-        if (ev.target.closest("a, button, input, label, summary, details")) return;
-        if (box.disabled) { nudge(); return; }
-        box.checked = !box.checked;
-        box.dispatchEvent(new Event("change"));
-        if (box.checked) nudge();
-      });
-    }
     if (btn) btn.addEventListener("click", function () {
       add(c);
       render();

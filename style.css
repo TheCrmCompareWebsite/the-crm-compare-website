@@ -211,9 +211,8 @@ td.win::after { content: " ✓"; color: var(--good); }
   color: var(--text);
 }
 /* In a grid of cards, every card shares the grid's rows, so the parts line up across a row */
-.review-grid > .review-card, .home-pick > .review-card { grid-template-rows: subgrid; }
+.review-grid > .review-card { grid-template-rows: subgrid; }
 .review-card[hidden] { display: none; }
-.review-card:hover { color: var(--text); border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
 .rc-main { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; padding: 16px 16px 0; }
 /* Top row: logo | name and company | score */
 .rc-top { display: flex; align-items: flex-start; gap: 12px; }
@@ -241,12 +240,9 @@ td.win::after { content: " ✓"; color: var(--good); }
 .place-badge.gold { background: #f6ecc4; color: #6b5410; }
 .place-badge.silver { background: #e9ebee; color: #474d57; }
 .place-badge.bronze { background: #f3e1d0; color: #6e4421; }
-/* A card that is one link (card_href=..., the Alternatives section): the button's link covers the card,
-   the Full Report link stays on top of it */
+/* The extra button above Full Report (card_href=..., the Alternatives section: the comparison page).
+   The card itself is not a link: only its buttons act. */
 .rc-stretch { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; text-align: center; }
-.rc-stretch::after { content: ""; position: absolute; inset: 0; }
-.rc-linked { cursor: pointer; }
-.rc-linked .rc-review { position: relative; z-index: 1; }
 /* "Best fit": the target audience the report names (on every card) */
 .rc-fit { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; line-height: 1.4; padding: 8px 10px; background: var(--surface-2); }
 .rc-fit b { font-weight: 700; }
@@ -268,7 +264,6 @@ td.win::after { content: " ✓"; color: var(--good); }
 .rc-pick:has(.pick-box:disabled) { cursor: not-allowed; opacity: .45; }
 .rc-compare-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: .9rem; }
 .rc-compare-btn[disabled] { opacity: .45; }
-.review-card.rc-pickable { cursor: pointer; }
 .review-card.picked { outline: 2px solid var(--brand); outline-offset: -2px; }
 /* "Full Report": outlined button across the bottom of the card */
 .rc-review {
@@ -902,16 +897,13 @@ body:has(.compare-bar.open) { padding-bottom: 80px; }  /* room for the compare b
 .pick-actions .rc-review { flex: 1 1 220px; margin: 0; }
 /* No divider between a page title and its first section */
 h1 + h2[id], h1 + .byline + h2[id] { border-top: 0; padding-top: 0; }
-/* Home page top picks: the Reports page card under its pick title */
-#top-picks { border-top: 0; padding-top: 0; margin-top: 0; } /* first heading on the home page: no separator or extra gap under the site header */
-.home-picks { margin-bottom: 12px; }
-.home-pick { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
-.home-pick h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 1rem; }
 /* Best Overall's award, and the medals on the complete list */
 .award-icon { flex: none; width: 22px; height: 22px; color: #c9a227; }
 .award-icon.silver { color: #9aa1ab; }
 .award-icon.bronze { color: #b0713a; }
-.home-more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 18px; }
+/* Home page: the "Show all" button under the first cards (reviews.js) */
+.home-more { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 24px; margin-top: 18px; }
+.home-more[hidden] { display: none; }
 .home-list-link { font-weight: 600; }
 /* Places on the old complete list (rankings.html now forwards to the Reports page) */
 .place { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -955,9 +947,6 @@ h1 + h2[id], h1 + .byline + h2[id] { border-top: 0; padding-top: 0; }
 @media (max-width: 760px) { .list-entry { grid-template-columns: 1fr; } }
 .list-why > p:first-child { margin-top: 0; }
 .list-metric { font-size: 1.1rem; }
-.blog-links { list-style: none; padding: 0; display: grid; gap: 10px; }
-.blog-links li { display: grid; gap: 2px; background: var(--surface); border: 1px solid var(--line); padding: 12px 14px; }
-.blog-links a { font-weight: 700; }
 
 /* ---------- Privacy Policy and Terms of Service: short sections ---------- */
 .legal-intro { font-size: 1.05rem; }
