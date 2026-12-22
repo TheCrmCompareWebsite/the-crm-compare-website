@@ -1,6 +1,6 @@
 /* The home page (the Reports page): search, filters, and the first ten cards with a "Show all" button.
    Without JavaScript every card shows, the "Real Estate CRMs" checkbox still works (CSS), and the
-   search box, sliders and button stay hidden. */
+   search box, sliders, colour filters and button stay hidden. */
 (function () {
   var cards = Array.prototype.slice.call(document.querySelectorAll("#review-grid .review-card"));
   var search = document.getElementById("crm-search");
@@ -33,6 +33,21 @@
     return 2 + gaps / 10;
   }
 
+  // A score's colour, the same bands as band() in build_site.py.
+  function band(s) { return s >= 7.5 ? "good" : s >= 5.5 ? "ok" : "bad"; }
+
+  // The colours ticked for each category: {category number: ["good", ...]}. A category with none
+  // ticked, or all three, lets every CRM through, so it is left out.
+  var colourBoxes = Array.prototype.slice.call(filters.querySelectorAll(".cf-opt input"));
+  function pickedColours() {
+    var picked = {};
+    colourBoxes.forEach(function (b) {
+      if (b.checked) (picked[b.dataset.cat] = picked[b.dataset.cat] || []).push(b.value);
+    });
+    Object.keys(picked).forEach(function (k) { if (picked[k].length === 3) delete picked[k]; });
+    return picked;
+  }
+
   // Price sliders are logarithmic: positions 0-1000 map to $0-max, halfway is $1,000, prices snap to $100.
   var steps = +hi.max, maxPrice = +lo.dataset.maxPrice, K = Math.log(maxPrice / 100 + 1);
   function toPrice(pos) { return Math.round(Math.exp(pos / steps * K) - 1) * 100; }
@@ -49,7 +64,7 @@
     document.getElementById("price-fill").style.right = (100 - pb / steps * 100) + "%";
     var so = document.getElementById("score-out");
     so.textContent = s >= 10 ? "10" : s > 0 ? s.toFixed(1).replace(/\.0$/, "") + "+" : "Any";  // whole numbers without ".0", as everywhere
-    so.className = "score" + (s <= 0 ? "" : s >= 7.5 ? " good" : s >= 5.5 ? " ok" : " bad");
+    so.className = "score" + (s <= 0 ? "" : " " + band(s));
     document.getElementById("score-fill").style.left = (s * 10) + "%";
 
     var q = norm(search.value);
@@ -65,10 +80,12 @@
     cards.slice().sort(function (x, y) {
       return dir * (x.dataset[key] - y.dataset[key]) || (y.dataset.score - x.dataset.score);
     }).forEach(function (c, i) { place[c.dataset.slug] = i; });
+    var colours = pickedColours(), colourCats = Object.keys(colours);
     var matches = [];
     cards.forEach(function (c, i) {
       var ok = ranks[i] >= 0 && (!re.checked || c.classList.contains("re")) &&
-               +c.dataset.score >= s && +c.dataset.price >= a && +c.dataset.price <= b;
+               +c.dataset.score >= s && +c.dataset.price >= a && +c.dataset.price <= b &&
+               colourCats.every(function (k) { return colours[k].indexOf(band(+c.dataset["cat" + k])) !== -1; });
       c.style.order = (q ? Math.round(ranks[i] * 10) * 100 : 0) + place[c.dataset.slug];
       if (ok) matches.push(c);
     });
@@ -82,7 +99,7 @@
     showAll.textContent = "Show all " + matches.length + " CRMs";
     document.getElementById("filter-count").textContent = "Showing " + keep + " of " + cards.length + " CRMs";
     // While the Filters panel is closed, its header still says how many filters are on.
-    var active = (re.checked ? 1 : 0) + (s > 0 ? 1 : 0) + (pa > 0 || pb < steps ? 1 : 0);
+    var active = (re.checked ? 1 : 0) + (s > 0 ? 1 : 0) + (pa > 0 || pb < steps ? 1 : 0) + colourCats.length;
     var badge = document.getElementById("filter-active");
     badge.textContent = active + " active";
     badge.hidden = active === 0;

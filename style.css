@@ -849,6 +849,29 @@ body:has(#re-only:checked) .review-card.gen { display: none; }
   background-repeat: no-repeat; background-position: right 12px center;
 }
 .sort-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Category filters: a green, amber and red toggle per category (.score's colours). Each says its
+   colour in words and shows a tick when it is on, so it never relies on colour alone. */
+.colour-filters { flex: 1 1 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
+.colour-filters legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.colour-filters p { margin: 4px 0 10px; }
+.cf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 10px 32px; }
+.cf-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.cf-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .9rem; }
+.cf-opts { display: inline-flex; gap: 6px; }
+.cf-opt { position: relative; cursor: pointer; }
+.cf-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cf-opt span {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; font-size: .85rem; font-weight: 600;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+}
+.cf-opt span::before { content: ""; box-sizing: border-box; width: 14px; height: 14px; flex: none; background: var(--cf); color: #fff; font-size: 11px; line-height: 14px; text-align: center; }
+.cf-opt.good { --cf: var(--good); --cf-bg: var(--good-bg); --cf-ink: var(--good-ink); }
+.cf-opt.ok { --cf: var(--ok); --cf-bg: var(--ok-bg); --cf-ink: var(--ok-ink); }
+.cf-opt.bad { --cf: var(--bad); --cf-bg: var(--bad-bg); --cf-ink: var(--bad-ink); }
+.cf-opt:hover span { border-color: var(--cf); }
+.cf-opt input:checked + span { background: var(--cf-bg); color: var(--cf-ink); border-color: var(--cf); }
+.cf-opt input:checked + span::before { content: "✓"; }
+.cf-opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* "All scores" switch: off shows only the overall score on each card (CSS only, no JavaScript) */
 .switch { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; padding-bottom: 4px; position: relative; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
