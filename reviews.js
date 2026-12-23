@@ -131,7 +131,7 @@
     if (first) first.querySelector(".rc-review").click();
   });
 
-  // Compare (Add to Compare and the Compare button on each card) is in site.js: it works on every page.
+  // Compare (the Add to Compare button on each card) is in site.js: it works on every page.
 
   Array.prototype.forEach.call(document.querySelectorAll(".js-only"), function (el) { el.hidden = false; });
   searchForm.hidden = false;

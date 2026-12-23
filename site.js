@@ -2,7 +2,7 @@
    The review feed pauses while it is tapped or focused.
    The section guide on the left bolds the link to the section being read.
    On a comparison page, one button opens (or closes) every feature group where the two CRMs differ.
-   Compare: "Add to Compare" and the Compare button on a product card (a click on the card itself does
+   Compare: the "Add to Compare" button on a product card (a click on the card itself does
    nothing), and the bar that slides up from the bottom, with a slot for each of the two CRMs' logos. The picks are kept in localStorage, so they carry from page to page. */
 (function () {
   document.querySelectorAll(".feed-window").forEach(function (w) {
@@ -121,20 +121,17 @@
 
   function render() {
     cards.forEach(function (c) {
-      var x = info(c), box = c.querySelector(".pick-box"), btn = c.querySelector(".rc-compare-btn");
+      var x = info(c), box = c.querySelector(".pick-box");
       if (!box) return;
       var on = has(x.slug), ok = canAdd(x);
       box.checked = on;
       box.disabled = !ok;
-      if (btn) btn.disabled = !ok;
       c.classList.toggle("picked", on);
       var swap = !on && picks.length >= 2 && ok ? picks[replaces(x)] : null;
       var why = !ok ? (picks.length >= 2 ? "No comparison page with " + picks[0].name + " or " + picks[1].name + " yet"
                                          : "No comparison page with " + picks[0].name + " yet")
                     : swap ? "Add to Compare, in place of " + swap.name : "Add to Compare";
       box.parentNode.title = why;
-      if (btn) btn.title = !ok ? why : swap ? "Compare with " + picks[1 - picks.indexOf(swap)].name + ", in place of " + swap.name
-                                    : picks.length === 1 && !on ? "Compare with " + picks[0].name : "Compare " + x.name;
     });
     if (!picks.length) {
       bar.classList.remove("open");
@@ -156,11 +153,6 @@
     bar.hidden = false;
     requestAnimationFrame(function () { bar.classList.add("open"); });
   }
-  function nudge() {
-    bar.classList.remove("nudge");
-    void bar.offsetWidth;
-    bar.classList.add("nudge");
-  }
   function add(card) {
     var x = info(card);
     if (has(x.slug) || !canAdd(x)) return false;
@@ -171,18 +163,12 @@
   }
 
   cards.forEach(function (c) {
-    var box = c.querySelector(".pick-box"), btn = c.querySelector(".rc-compare-btn");
+    var box = c.querySelector(".pick-box");
     if (!box) return;
     box.addEventListener("change", function () {
       if (box.checked) add(c);
       else { picks = picks.filter(function (p) { return p.slug !== c.dataset.slug; }); save(); }
       render();
-    });
-    if (btn) btn.addEventListener("click", function () {
-      add(c);
-      render();
-      if (picks.length === 2) window.location.href = href();
-      else nudge();
     });
   });
   document.getElementById("compare-clear").addEventListener("click", function () { picks = []; save(); render(); });
