@@ -240,6 +240,13 @@ td.win::after { content: " ✓"; color: var(--good); }
 .place-badge.gold { background: #f6ecc4; color: #6b5410; }
 .place-badge.silver { background: #e9ebee; color: #474d57; }
 .place-badge.bronze { background: #f3e1d0; color: #6e4421; }
+/* The kind of real estate a CRM is built for (build_site.market_tag), on cards and report pages */
+.market-tag { display: inline-block; align-self: flex-start; padding: 1px 8px; font-size: .75rem; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.rc-id .market-tag { margin-top: 5px; }
+.market-tag.residential { background: #e1ebf5; color: #1f4e79; }
+.market-tag.commercial { background: #ebe4f4; color: #56387f; }
+.market-tag.investment { background: #dcefed; color: #1c5c56; }
+.market-tag.none { background: #e9ebee; color: #474d57; }
 /* The extra button above Full Report (card_href=..., the Alternatives section: the comparison page).
    The card itself is not a link: only its buttons act. */
 .rc-stretch { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; text-align: center; }
@@ -284,7 +291,8 @@ td.win::after { content: " ✓"; color: var(--good); }
 .report-title h1 { margin: 0; }
 .report-logo { width: 64px; height: 64px; flex: none; object-fit: contain; background: #fff; border: 1px solid var(--line); padding: 6px; box-sizing: border-box; }
 @media (max-width: 480px) { .report-title { gap: 12px; } .report-logo { width: 48px; height: 48px; padding: 4px; } }
-/* "Download the full report (PDF)" in the byline and as a button on the score card */
+/* "Download PDF" and "Download Markdown", side by side in the byline and as buttons on the score card */
+.downloads { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
 .pdf-link { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
 .dicon { flex: none; width: 17px; height: 17px; stroke-width: 2; }
 /* Summary section | score card; one above the other on a phone */
@@ -304,6 +312,7 @@ td.win::after { content: " ✓"; color: var(--good); }
 .site-btn-wrap { margin: 1.4em 0 0; }
 .btn.site-btn { display: inline-flex; align-items: center; gap: 6px; }
 .btn.pdf-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 14px; box-sizing: border-box; }
+.btn.pdf-btn + .pdf-btn { margin-top: 8px; }
 /* The top of the Price section (build_site.price_box): the yearly price, large, then the facts */
 .price-box { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--good); padding: 16px 20px; margin: 0 0 1.2em; }
 .pb-main { display: flex; flex-direction: column; line-height: 1.1; }
@@ -806,7 +815,6 @@ h2[id] { scroll-margin-top: 16px; padding-top: 10px; border-top: 1px solid var(-
 .filter-end { margin-left: 0; }
 /* Filters above the table */
 /* Results table: every row the same height, logo fills the row */
-#re-only { -webkit-appearance: checkbox; appearance: auto; width: 16px; height: 16px; margin: 0; accent-color: var(--brand); cursor: pointer; }
 /* Column header descriptions on hover / keyboard focus */
 /* Compare mode on the results table */
 .plain-list { padding-left: 1.2em; columns: 2; column-gap: 32px; }
@@ -838,7 +846,11 @@ h2[id] { scroll-margin-top: 16px; padding-top: 10px; border-top: 1px solid var(-
 .card-filters .check { padding-bottom: 4px; }
 .card-filters .slider-field { width: 260px; max-width: 100%; }
 .card-filters .filter-end { margin-left: auto; flex-direction: row; align-items: center; gap: 14px; }
-body:has(#re-only:checked) .review-card.gen { display: none; }
+/* Tag filters: with any tag ticked, cards with an unticked tag are hidden (works without JavaScript) */
+body:has(.tag-opt input:checked):not(:has(#tag-residential:checked)) .review-card[data-market="residential"],
+body:has(.tag-opt input:checked):not(:has(#tag-commercial:checked)) .review-card[data-market="commercial"],
+body:has(.tag-opt input:checked):not(:has(#tag-investment:checked)) .review-card[data-market="investment"],
+body:has(.tag-opt input:checked):not(:has(#tag-none:checked)) .review-card[data-market="none"] { display: none; }
 .sort-field { display: grid; gap: 4px; }
 .sort-field[hidden] { display: none; }
 .sort-field label { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
@@ -868,6 +880,12 @@ body:has(#re-only:checked) .review-card.gen { display: none; }
 .cf-opt.good { --cf: var(--good); --cf-bg: var(--good-bg); --cf-ink: var(--good-ink); }
 .cf-opt.ok { --cf: var(--ok); --cf-bg: var(--ok-bg); --cf-ink: var(--ok-ink); }
 .cf-opt.bad { --cf: var(--bad); --cf-bg: var(--bad-bg); --cf-ink: var(--bad-ink); }
+/* The tag filters, in .market-tag's colours */
+.tag-filters .cf-opts { flex-wrap: wrap; margin-top: 8px; }
+.cf-opt.residential { --cf: #1f4e79; --cf-bg: #e1ebf5; --cf-ink: #1f4e79; }
+.cf-opt.commercial { --cf: #56387f; --cf-bg: #ebe4f4; --cf-ink: #56387f; }
+.cf-opt.investment { --cf: #1c5c56; --cf-bg: #dcefed; --cf-ink: #1c5c56; }
+.cf-opt.none { --cf: #474d57; --cf-bg: #e9ebee; --cf-ink: #474d57; }
 .cf-opt:hover span { border-color: var(--cf); }
 .cf-opt input:checked + span { background: var(--cf-bg); color: var(--cf-ink); border-color: var(--cf); }
 .cf-opt input:checked + span::before { content: "✓"; }

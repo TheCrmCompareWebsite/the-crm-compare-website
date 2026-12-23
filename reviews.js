@@ -1,12 +1,12 @@
 /* The home page (the Reports page): search, filters, and the first ten cards with a "Show all" button.
-   Without JavaScript every card shows, the "Real Estate CRMs" checkbox still works (CSS), and the
+   Without JavaScript every card shows, the tag filters still work (CSS), and the
    search box, sliders, colour filters and button stay hidden. */
 (function () {
   var cards = Array.prototype.slice.call(document.querySelectorAll("#review-grid .review-card"));
   var search = document.getElementById("crm-search");
   var searchForm = document.getElementById("search-form");
   var filters = document.getElementById("card-filters");
-  var re = document.getElementById("re-only");
+  var tagBoxes = Array.prototype.slice.call(filters.querySelectorAll(".tag-opt input"));
   var sc = document.getElementById("score-min");
   var lo = document.getElementById("price-min");
   var hi = document.getElementById("price-max");
@@ -38,7 +38,7 @@
 
   // The colours ticked for each category: {category number: ["good", ...]}. A category with none
   // ticked, or all three, lets every CRM through, so it is left out.
-  var colourBoxes = Array.prototype.slice.call(filters.querySelectorAll(".cf-opt input"));
+  var colourBoxes = Array.prototype.slice.call(filters.querySelectorAll(".cf-opt input[data-cat]"));
   function pickedColours() {
     var picked = {};
     colourBoxes.forEach(function (b) {
@@ -81,9 +81,11 @@
       return dir * (x.dataset[key] - y.dataset[key]) || (y.dataset.score - x.dataset.score);
     }).forEach(function (c, i) { place[c.dataset.slug] = i; });
     var colours = pickedColours(), colourCats = Object.keys(colours);
+    // The market tags ticked; none ticked lets every CRM through.
+    var tags = tagBoxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
     var matches = [];
     cards.forEach(function (c, i) {
-      var ok = ranks[i] >= 0 && (!re.checked || c.classList.contains("re")) &&
+      var ok = ranks[i] >= 0 && (!tags.length || tags.indexOf(c.dataset.market) !== -1) &&
                +c.dataset.score >= s && +c.dataset.price >= a && +c.dataset.price <= b &&
                colourCats.every(function (k) { return colours[k].indexOf(band(+c.dataset["cat" + k])) !== -1; });
       c.style.order = (q ? Math.round(ranks[i] * 10) * 100 : 0) + place[c.dataset.slug];
@@ -99,7 +101,7 @@
     showAll.textContent = "Show all " + matches.length + " CRMs";
     document.getElementById("filter-count").textContent = "Showing " + keep + " of " + cards.length + " CRMs";
     // While the Filters panel is closed, its header still says how many filters are on.
-    var active = (re.checked ? 1 : 0) + (s > 0 ? 1 : 0) + (pa > 0 || pb < steps ? 1 : 0) + colourCats.length;
+    var active = (tags.length ? 1 : 0) + (s > 0 ? 1 : 0) + (pa > 0 || pb < steps ? 1 : 0) + colourCats.length;
     var badge = document.getElementById("filter-active");
     badge.textContent = active + " active";
     badge.hidden = active === 0;
@@ -107,7 +109,6 @@
   }
   search.addEventListener("input", run);
   filters.addEventListener("input", run);
-  re.addEventListener("change", run);
   sortBy.addEventListener("change", run);
   showAll.addEventListener("click", function () {
     var next = matchesAfter();
