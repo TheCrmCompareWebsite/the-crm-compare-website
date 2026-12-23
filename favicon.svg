@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- the site's scale, simplified for browser tabs; the lines turn light when the browser is in dark mode -->
+  <style>
+    .l { fill: none; stroke: #1f4e79; stroke-width: 2 }
+    .s { fill: #fff }
+    .b { fill: #1f4e79 }
+    @media (prefers-color-scheme: dark) { .l { stroke: #a9cdf0 } .s { fill: #1f4e79 } .b { fill: #a9cdf0 } }
+  </style>
+  <path class="l" d="M6 14V5H13M19 5H26V14M16 8V26"/>
+  <circle class="l" cx="16" cy="5" r="3"/>
+  <path class="l s" d="M1 15H11V25H1ZM21 15H31V25H21Z"/>
+  <path class="b" d="M15 25H17L25 31H7Z"/>
+</svg>

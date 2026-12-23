@@ -55,7 +55,8 @@ p { margin: 0 0 1em; }
 /* ---------- Header ---------- */
 .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
 .logo { font-family: var(--serif); font-weight: 700; font-size: 1.3rem; color: var(--text); text-decoration: none; }
-.logo { display: inline-block; line-height: 1.1; }
+.logo { display: inline-flex; align-items: center; gap: 10px; line-height: 1.1; }
+.logo-scale { flex: none; width: 48px; height: 46px; }
 .logo span { color: var(--accent); }
 .main-nav {
   max-width: var(--wrap); margin: 0 auto; padding: 0 16px;
@@ -643,7 +644,6 @@ details.faq summary:focus-visible { outline: 2px solid var(--brand); outline-off
    Rows of three cells (label, CRM A, CRM B); the better value in a row is .win. The CRMs' names stay
    pinned at the top (.ss-sticky). Feature groups are <details> that open to the features that differ. */
 .spec { --ca: var(--brand); --cb: var(--accent); }
-.ss-verdict { font-size: 1.05rem; }
 /* Each CRM's summary from its report, side by side above the spec sheet (one above the other on a phone) */
 .vs-sum { margin-top: 18px; }
 .vs-sum h2 { font-size: 1.25rem; }
@@ -721,6 +721,11 @@ details.faq summary:focus-visible { outline: 2px solid var(--brand); outline-off
    A (blue) on the left and B (orange) on the right, one above the other on a phone. */
 /* section links land below the pinned names */
 .vs-report h2[id] { scroll-margin-top: 90px; }
+/* the scale with both logos (build_site.compare_scale), beside the title */
+.vs-intro { display: flex; align-items: center; gap: 12px 28px; }
+.vs-intro > div { min-width: 0; }
+.vs-scale { flex: none; width: 220px; height: auto; }
+.vs-scale text { font: 700 72px var(--serif); fill: #1f4e79; }
 .vs-head { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; padding: 6px 0; background: var(--bg); }
 .vs-head-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .vs-head-cell.vs-a { border-top: 4px solid var(--ca); }
@@ -742,6 +747,7 @@ details.faq summary:focus-visible { outline: 2px solid var(--brand); outline-off
 @media (max-width: 760px) {
   .vs-cols, .vs-head { grid-template-columns: 1fr; }
   .vs-head { position: static; }
+  .vs-intro { flex-direction: column; align-items: flex-start; }
 }
 
 /* ---------- Copyright page ---------- */
