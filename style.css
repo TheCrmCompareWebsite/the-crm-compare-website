@@ -173,7 +173,8 @@ tbody th.kv { text-align: right; white-space: nowrap; width: 1%; }
 tbody th.kv::after { content: ":"; }
 /* The total row (total=True): a double line above it */
 tbody tr.total-row > * { border-top: 3px double var(--text); }
-/* Star-rating cells, coloured like the Word report: four and five stars green, one star red */
+/* Star-rating cells, one colour per row at most (build_site.star_cells): one and two stars red when they are
+   20% or more of the row, four and five stars green when they are more than 80% */
 td.rate-good { background: var(--good-bg); color: var(--good-ink); }
 td.rate-bad { background: var(--bad-bg); color: var(--bad-ink); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }  /* numbers: right-aligned */
