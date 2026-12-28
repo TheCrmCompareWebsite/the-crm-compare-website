@@ -235,10 +235,14 @@ td.win::after { content: " ✓"; color: var(--good); }
 /* Optional label above the name (label="...") */
 .review-card.rc-labelled { border: 2px solid var(--good); }
 .rc-label { color: var(--good); font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
-/* The CRM's place among all of them (badge=True, the Reports page): a medal for the top three */
+/* The card's place in the list being shown (badge=True, the Reports page; set by reviews.js): a medal for the top three */
 .place-badge { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-bottom: 4px; padding: 1px 8px 1px 6px;
   font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--brand); background: var(--surface-2); }
-.place-badge .award-icon { width: 16px; height: 16px; }
+.place-badge[hidden] { display: none; }
+.place-badge .award-icon { display: none; flex: none; width: 16px; height: 16px; color: #c9a227; }
+.place-badge:is(.gold, .silver, .bronze) .award-icon { display: block; }
+.place-badge.silver .award-icon { color: #9aa1ab; }
+.place-badge.bronze .award-icon { color: #b0713a; }
 .place-badge.gold { background: #f6ecc4; color: #6b5410; }
 .place-badge.silver { background: #e9ebee; color: #474d57; }
 .place-badge.bronze { background: #f3e1d0; color: #6e4421; }
@@ -946,10 +950,6 @@ body:has(.compare-bar.open) { padding-bottom: 80px; }  /* room for the compare b
 .pick-actions .rc-review { flex: 1 1 220px; margin: 0; }
 /* No divider between a page title and its first section */
 h1 + h2[id], h1 + .byline + h2[id] { border-top: 0; padding-top: 0; }
-/* Best Overall's award, and the medals on the complete list */
-.award-icon { flex: none; width: 22px; height: 22px; color: #c9a227; }
-.award-icon.silver { color: #9aa1ab; }
-.award-icon.bronze { color: #b0713a; }
 /* Home page: the "Show all" button under the first cards (reviews.js) */
 .home-more { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 24px; margin-top: 18px; }
 .home-more[hidden] { display: none; }

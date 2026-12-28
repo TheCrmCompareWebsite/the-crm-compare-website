@@ -53,6 +53,15 @@
   function toPrice(pos) { return Math.round(Math.exp(pos / steps * K) - 1) * 100; }
   function fmt(n) { return "$" + Number(n).toLocaleString("en-US") + " USD"; }
 
+  // A card's badge: its place in the list as it is shown now, with a medal for the top three.
+  function setPlace(card, n) {
+    var badge = card.querySelector(".place-badge");
+    var tens = n % 100, suffix = tens > 10 && tens < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th";
+    badge.className = "place-badge" + (n <= 3 ? " " + ["gold", "silver", "bronze"][n - 1] : "");
+    badge.querySelector(".place-text").textContent = n + suffix + " Place";
+    badge.hidden = false;
+  }
+
   function run(ev) {
     var pa = +lo.value, pb = +hi.value;
     if (pa > pb) { if (ev && ev.target === lo) { pa = pb; lo.value = pb; } else { pb = pa; hi.value = pa; } }
@@ -95,7 +104,7 @@
     matches.sort(function (x, y) { return x.style.order - y.style.order; });
     var keep = expanded ? matches.length : Math.min(limit, matches.length);
     cards.forEach(function (c) { c.hidden = true; });
-    matches.slice(0, keep).forEach(function (c) { c.hidden = false; });
+    matches.slice(0, keep).forEach(function (c, i) { c.hidden = false; setPlace(c, i + 1); });
     var shown = matches.length;
     showAll.parentNode.hidden = keep >= matches.length;
     showAll.textContent = "Show all " + matches.length + " CRMs";
