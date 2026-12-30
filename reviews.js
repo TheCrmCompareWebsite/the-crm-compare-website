@@ -1,6 +1,8 @@
 /* The home page (the Reports page): search, filters, and the first ten cards with a "Show all" button.
    Without JavaScript every card shows, the tag filters still work (CSS), and the
-   search box, sliders, colour filters and button stay hidden. */
+   search box, sliders, colour filters and button stay hidden.
+   The search, filters and sort are kept in sessionStorage, so they are still set when the visitor comes
+   back from another page. They are forgotten when the tab is closed. */
 (function () {
   var cards = Array.prototype.slice.call(document.querySelectorAll("#review-grid .review-card"));
   var search = document.getElementById("crm-search");
@@ -52,6 +54,27 @@
   var steps = +hi.max, maxPrice = +lo.dataset.maxPrice, K = Math.log(maxPrice / 100 + 1);
   function toPrice(pos) { return Math.round(Math.exp(pos / steps * K) - 1) * 100; }
   function fmt(n) { return "$" + Number(n).toLocaleString("en-US") + " USD"; }
+
+  // Every choice in the search box and the Filters panel, saved as {control: value or ticked}.
+  var KEY = "crmFilters";
+  var controls = [search].concat(Array.prototype.slice.call(filters.querySelectorAll("input:not([type=reset]), select")));
+  function controlKey(el) { return el.id || "cat" + el.dataset.cat + "-" + el.value; }
+  function saveFilters() {
+    var saved = {};
+    controls.forEach(function (el) { saved[controlKey(el)] = el.type === "checkbox" ? el.checked : el.value; });
+    try { sessionStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* storage blocked: this page only */ }
+  }
+  function loadFilters() {
+    var saved;
+    try { saved = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { /* as if nothing was saved */ }
+    if (!saved) return;
+    controls.forEach(function (el) {
+      var v = saved[controlKey(el)];
+      if (v === undefined) return;
+      if (el.type === "checkbox") el.checked = v; else el.value = v;
+    });
+    if (sortBy.selectedIndex < 0) sortBy.selectedIndex = 0;  // a sort that no longer exists
+  }
 
   // A card's badge: its place in the list as it is shown now, with a medal for the top three.
   function setPlace(card, n) {
@@ -115,6 +138,7 @@
     badge.textContent = active + " active";
     badge.hidden = active === 0;
     document.getElementById("no-results").hidden = shown > 0;
+    saveFilters();
   }
   search.addEventListener("input", run);
   filters.addEventListener("input", run);
@@ -144,5 +168,8 @@
 
   Array.prototype.forEach.call(document.querySelectorAll(".js-only"), function (el) { el.hidden = false; });
   searchForm.hidden = false;
+  loadFilters();
   run();
+  // The Back button can bring back an older copy of this page, so set the latest choices again.
+  window.addEventListener("pageshow", function () { loadFilters(); run(); });
 })();
